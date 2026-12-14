@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Aayush Neupane · Machine Learning Researcher &amp; Engineer</title>
-  <meta name="description" content="Aayush Neupane · Computer Science researcher and engineer at the University of Kansas, working where software engineering meets data and machine learning.">
+  <meta name="description" content="Aayush Neupane · MS CS student at the University of Kansas working on large language models, reinforcement learning, LLM inference, LLMs for code, reliability, and interpretability.">
   <meta name="author" content="Aayush Neupane">
   <link rel="canonical" href="https://neupaneaayush.com.np/">
   <meta property="og:type" content="profile">
-  <meta property="og:title" content="Aayush Neupane · CS Researcher & Engineer">
-  <meta property="og:description" content="Software, data, and machine-learning engineer. MS CS, University of Kansas.">
+  <meta property="og:title" content="Aayush Neupane · Machine Learning Researcher & Engineer">
+  <meta property="og:description" content="Large language models, reinforcement learning, LLM inference, LLMs for code, reliability, and interpretability. MS CS, University of Kansas.">
   <meta property="og:url" content="https://neupaneaayush.com.np/">
   <meta property="og:image" content="https://neupaneaayush.com.np/assets/linkedin_pp.jpeg">
   <meta name="twitter:card" content="summary">
@@ -47,8 +47,9 @@
 
     <div class="side-label">Interests</div>
     <div class="tags">
-      <span>Agentic AI</span><span>Large Language Models</span>
-      <span>Machine Learning</span><span>Reinforcement Learning</span>
+      <span>Large Language Models</span><span>Reinforcement Learning</span>
+      <span>LLM Inference</span><span>LLMs for Code</span>
+      <span>Reliability</span><span>Interpretability</span>
     </div>
   </aside>
 
@@ -56,10 +57,9 @@
     <section id="about" class="reveal">
       <h2 class="sec">About</h2>
       <div class="prose">
-        <p>I'm a Computer Science graduate student at the <strong>University of Kansas</strong>, where I work as a Graduate Research Assistant on machine learning research.</p>
-        <p>Right now I'm working on verifying model translation. Scientific models written in Fortran are being ported to automatic differentiation frameworks like PyTorch and JAX. Once a model is differentiable and runs on GPUs, scientists can use the same tools as ML: calibrating parameters with gradients and combining physics models with neural networks. I check that a translated model matches the original's outputs and that its gradients are correct too, since a port can agree on every forward pass and still differentiate wrongly.</p>
-        <p>Before this, I spent a few years building AI systems in industry: AI agents, MCP servers and internal AI tooling, RAG and hybrid retrieval over knowledge graphs, and fine-tuned LLMs for extracting structured data from messy documents. I also co-founded <strong>EaseAnnotate</strong>, a document-AI and data-annotation platform that launched with real users and was backed by Microsoft for Startups.</p>
-        <p>I'm interested in agentic AI, large language models, machine learning, and reinforcement learning. I write here about things I want to understand properly.</p>
+        <p>I'm a Computer Science graduate student at the <strong>University of Kansas</strong>. I want to make language models and agents more reliable: detecting when their outputs are wrong, and turning those signals into rewards for post-training.</p>
+        <p>As a Graduate Research Assistant with Dr. Qianqiu at the <strong>Kansas Geological Survey</strong>, I check scientific models that LLMs translated from Fortran to JAX, testing that their gradients are correct, not just their outputs. With a classmate, I also study whether models can judge code in languages they struggle to write.</p>
+        <p>Before this, I spent a few years building AI systems in industry, where I kept seeing models that were just as confident when they were wrong as when they were right. I also co-founded <strong>EaseAnnotate</strong>, a document-AI platform backed by Microsoft for Startups. I write here about things I want to understand properly.</p>
       </div>
     </section>
 
@@ -84,6 +84,14 @@
     <section id="pubs" class="reveal">
       <h2 class="sec">Publications</h2>
       <div class="pub">
+        <div class="venue">Manuscript<br>2026</div>
+        <div>
+          <h3>LLM Code Judging Declines Less Than Code Writing in Low-Resource Programming Languages</h3>
+          <p class="authors"><b>Aayush Neupane</b>, Janak Sharma</p>
+          <p class="meta">Manuscript, 2026</p>
+        </div>
+      </div>
+      <div class="pub">
         <div class="venue">CHiPSAL<br>COLING<br>2025</div>
         <div>
           <h3>Structured Information Extraction from Nepali Scanned Documents using Layout Transformer and LLMs</h3>
@@ -104,8 +112,9 @@
           <div class="yr">Aug 2026 – Present</div>
           <div>
             <h3>Graduate Research Assistant</h3>
-            <div><span class="org">University of Kansas</span> <span class="loc">· Lawrence, KS</span></div>
-            <p>Research on the correctness of LLM-translated scientific code. LLMs are increasingly used to port Fortran code to JAX and PyTorch, and a translation is usually judged only by whether its outputs match the original. I am working on testing whether it is also correct in its gradients. If translated code is going to be used for machine learning or gradient-based optimization, the gradients matter as much as the outputs, and automatic differentiation differentiates the program, not the underlying math. The rewrites a translation needs to fit JAX's tracing and compilation model, such as fixed iteration counts in place of convergence loops, branches evaluated on both sides, or reduced precision on GPU, can keep outputs intact while silently breaking gradients. This work forms the basis of my MS thesis.</p>
+            <div><span class="org">Kansas Geological Survey, University of Kansas</span> <span class="loc">· Lawrence, KS · Advisor: Dr. Qianqiu Longyang</span></div>
+            <p>I study how reliably LLMs translate scientific models from Fortran to JAX, so that they can run on GPUs and calibrate their parameters with automatic differentiation. The task is hard for two reasons. First, LLMs know Fortran less well than Python. Second, the translation needs correct gradients, not just correct outputs.</p>
+            <p>We found that a translated model can match the original Fortran in differential tests and still give many wrong gradients in one of its solvers: the solver kept iterating after it had converged, which corrupted the gradients. An agent trained only to pass output tests would never learn to fix such errors, so I am interested in whether rewards from gradient checks could train a more reliable translation agent. This work forms the basis of my MS thesis.</p>
           </div>
         </div>
         <div class="row">
@@ -130,8 +139,9 @@
           <div>
             <h3>Machine Learning Engineer</h3>
             <div><span class="org">Smart Data Solutions</span> <span class="loc">· Eagan, MN (Remote)</span></div>
-            <p>Built document AI for healthcare, processing 5,000+ documents a day. Fine-tuned a Qwen multimodal model to extract structured fields from insurance claims (about 90% accuracy with spelling correction), and combined regex with ML for high-accuracy extraction of vital fields from electronic medical records.</p>
-            <p>Built document classifiers (a combined NLP and computer-vision model for text-plus-layout documents, and a Random Forest over word tokens), a CNN X-ray classifier at about 99% accuracy, and a RAG chatbot grounded in patient records. Worked in Python and Java and owned the services end to end, from testing through production monitoring. The automation cut manual review from three reviewers to two plus AI.</p>
+            <p>Owned a human-in-the-loop system that extracted fields from scanned medical claim forms such as the CMS-1500, from data preparation to deployment. Fine-tuned a Qwen vision-language model with LoRA, and sped it up by quantizing it, batching requests through a serving engine, and cutting the image tokens per page. Through error analysis, I improved its accuracy and found that the fixes that worked came from better data, not a bigger model. The hardest remaining errors: the model invented values for missing fields and broke on layouts and scans it had not seen.</p>
+            <p>The model was often just as confident when it misread a field as when it read it correctly. To catch these errors, we ran several models on each document and sent a field to a human reviewer only when they disagreed. I also turned the reviewers' daily corrections into training data: I sampled several extractions for each document, reviewers chose the better one, and I fine-tuned the model on the resulting preference dataset.</p>
+            <p>Also built an AI agent that answered questions about patients' medical records, often hundreds of pages long, sending simple questions to a smaller model and complex ones to a larger model, plus document classifiers and a CNN X-ray classifier. Worked in Python and Java and owned the services end to end, from testing through production monitoring.</p>
           </div>
         </div>
         <div class="row">
@@ -139,6 +149,7 @@
           <div>
             <h3>Machine Learning / Backend Engineer</h3>
             <div><span class="org">Naamche</span> <span class="loc">· Kathmandu, Nepal</span></div>
+            <p>Started building LLM agents in 2023, when the ChatGPT API was new. For a real estate assistant, I designed its tools and engineered its limited context. Larger models with longer context later solved many of these problems, showing me how quickly hand-engineered fixes become outdated.</p>
             <p>Built production RAG systems and AI agents with LangChain for domain-specific Q&amp;A, using embedding retrieval over vector databases. Engineered data ingestion and indexing with Scrapy and AWS SageMaker, shipped FastAPI services with evaluation and guardrails, and built Metabase dashboards.</p>
           </div>
         </div>
@@ -155,7 +166,7 @@
           <div>
             <h3>Technical Coordinator</h3>
             <div><span class="org">LOCUS</span> <span class="loc">· Kathmandu, Nepal</span></div>
-            <p>Built and launched the online certification system, managed Azure infrastructure, and led a 10-day fellowship for 120+ students.</p>
+            <p>Built and launched the online certification system, managed Azure infrastructure, and led a 10-day fellowship for 120+ students. Led Children in Technology, a one-week trip to five schools in remote parts of rural Nepal, where we used projects we had built to show students how electricity is generated, how computers work, and how robots sense the world.</p>
           </div>
         </div>
       </div>

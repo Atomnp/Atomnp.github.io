@@ -19,7 +19,6 @@ posts/
   posts.json        Post manifest (title, date, category, summary, slug)
   <slug>/index.md   One folder per post, images alongside
 assets/             Avatar, favicons
-files/              Resume.pdf, CV.pdf
 vendor/             Local copies of marked, highlight.js, KaTeX (no CDN dependency)
 ```
 
