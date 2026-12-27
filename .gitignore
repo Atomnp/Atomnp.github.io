@@ -12,3 +12,6 @@ research/
 
 # Benchmark harness for the Bloom filter post: kept locally, not published
 projects/bloom_filter/bench/
+
+# Local backup of old drafts and personal files: not published
+backup/
