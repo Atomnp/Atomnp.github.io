@@ -454,7 +454,7 @@ Suppose our language model generates the first response and receives a reward of
 - If the response contains 30 tokens, which of those tokens should receive credit or blame?
 - Can we simply define our loss as the negative of the reward and do backpropagation?
 
-This is where reinforcement learning comes in.
+This is where reinforcement learning comes in. In this blog, we will build the intuition for the first three questions. The last one, and the math behind how a reward actually updates the weights, is the topic of the [next blog](post.html?p=policy-gradients).
 
 ## Is 3.2 a good reward or a bad reward?
 
@@ -502,7 +502,7 @@ Now we have something more useful. We know whether our language model did better
 In reinforcement learning, we call this difference an **advantage estimate**.
 
 \[
-\text{Advantage} = \text{Actual return} - \text{Expected return}
+\text{Advantage} = \text{Actual reward} - \text{Expected reward}
 \]
 
 We can use it to encourage actions that did better than expected and discourage those that did worse than expected.
@@ -521,7 +521,7 @@ Let's say our language model is in the middle of generating a response. Given ev
 
 For example, let's look at some hypothetical predictions from our critic.
 
-| Input to the critic | Predicted expected return |
+| Input to the critic | Predicted expected reward |
 |---|---|
 | What is the capital of Nepal? | 5.0 |
 | What is the capital of Nepal? The | 5.1 |
@@ -539,7 +539,7 @@ Just like our reward model, a critic is a neural network that takes a sequence o
 | | Reward model | Critic (value model) |
 |---|---|---|
 | Input | Prompt + completed response | Prompt + tokens generated so far |
-| Output | Reward | Expected future return |
+| Output | Reward | Expected reward |
 | Question it answers | How good was the response? | Given what we have generated so far, how much reward can we expect? |
 
 Let's say we ask our language model, "What is the capital of Nepal?"
@@ -559,15 +559,9 @@ For simplicity, let's assume we use the final reward as the training target for 
 <tr><td>Prompt + The capital of Nepal is Kathmandu</td><td>9.3</td><td>9.5</td></tr>
 </table>
 
-We can train our critic by minimizing the mean squared error between its predictions \(V_\phi(s_t)\) and the observed returns \(G_t\).
-
-\[
-\mathcal{L}_{\text{critic}} = \frac{1}{T}\sum_{t=1}^{T}\left(V_\phi(s_t) - G_t\right)^2
-\]
+We train our critic with the mean squared error between its predictions and the reward we actually received, just like any regression problem.
 
 As we repeat this process over many generated responses, our critic learns to estimate how much reward we can expect at different stages of generation.
-
-*In practice, PPO usually combines observed rewards with the critic's own predictions to build the training targets.*
 
 ## Putting everything together using PPO
 
@@ -584,7 +578,7 @@ Before we continue, let's introduce a few terms from reinforcement learning. You
 | Action | Selecting the next token |
 | Policy | Probability distribution over the next token |
 | Reward | Score given by our reward model |
-| Value function | Expected future return predicted by our critic |
+| Value function | Expected reward predicted by our critic |
 | Advantage | How much better or worse we did than expected |
 
 Interestingly, the language model we have been calling a next-token predictor throughout this blog is what we call a **policy** in reinforcement learning.
@@ -595,7 +589,7 @@ In the PPO-based RLHF setup described in the InstructGPT paper, four models are 
 |---|---|---|
 | Policy model | Generates responses | Yes |
 | Reward model | Scores generated responses | No |
-| Value model | Predicts expected future returns | Yes |
+| Value model | Predicts expected reward | Yes |
 | Reference model | Remembers how the original SFT model behaved | No |
 
 We haven't discussed the reference model yet. It is simply a frozen copy of our supervised fine-tuned language model. We use it to penalize our policy if it starts drifting too far from its original behavior while trying to maximize the reward. Without it, the policy can find strange text that the reward model happens to love but no human would. This is done with a KL divergence penalty ([Ziegler et al., 2019](https://arxiv.org/abs/1909.08593)).
@@ -606,39 +600,17 @@ Here is one round of training:
 2. The **policy** generates a response for each prompt.
 3. The **reward model** scores each full response.
 4. The **reference model** looks at the same response. If the policy now gives its tokens a very different probability than the SFT model would, we subtract a small KL penalty from the reward.
-5. The **critic** predicts the expected return at every token. Comparing these predictions with the reward gives an advantage for every token.
-6. Update the **policy** so that tokens with positive advantage become more likely and tokens with negative advantage become less likely, using PPO's clipped objective (below).
+5. The **critic** predicts the expected reward at every token. The advantage of each token is how much better or worse things went than the critic predicted.
+6. Update the **policy** so that tokens with positive advantage become more likely and tokens with negative advantage become less likely, while making sure the policy doesn't change too much in a single update.
 7. Update the **critic** with the mean squared error loss from the previous section.
 
-<figure><svg viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="One PPO round: prompts go to the policy, which generates a response. The reward model, reference model and critic all look at the response. Reward minus KL penalty and the critic's values give advantages, which update the policy and critic." style="display:block;max-width:680px;width:100%;height:auto;margin:0 auto"><rect x="10" y="40" width="110" height="54" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.2"/><text x="65" y="72" text-anchor="middle" style="fill:var(--ink);font:600 13px var(--sans)">prompts</text><rect x="160" y="40" width="130" height="54" rx="8" style="fill:var(--surface);stroke:#33409E;stroke-width:1.6"/><text x="225" y="64" text-anchor="middle" style="fill:#33409E;font:700 14px var(--sans)">policy</text><text x="225" y="81" text-anchor="middle" style="fill:var(--muted);font:400 11px var(--sans)">trained</text><rect x="330" y="40" width="110" height="54" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.2"/><text x="385" y="72" text-anchor="middle" style="fill:var(--ink);font:600 13px var(--sans)">response</text><line x1="120" y1="67" x2="155" y2="67" style="stroke:var(--muted);stroke-width:1.4"/><path d="M159,67 L151.8,70.5 L151.8,63.5 Z" style="fill:var(--muted)"/><line x1="290" y1="67" x2="325" y2="67" style="stroke:var(--muted);stroke-width:1.4"/><path d="M329,67 L321.8,70.5 L321.8,63.5 Z" style="fill:var(--muted)"/><rect x="500" y="10" width="170" height="46" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.2"/><text x="585" y="31" text-anchor="middle" style="fill:var(--ink);font:700 13px var(--sans)">reward model</text><text x="585" y="47" text-anchor="middle" style="fill:var(--muted);font:400 11px var(--sans)">frozen · gives r</text><rect x="500" y="72" width="170" height="46" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.2"/><text x="585" y="93" text-anchor="middle" style="fill:var(--ink);font:700 13px var(--sans)">reference model</text><text x="585" y="109" text-anchor="middle" style="fill:var(--muted);font:400 11px var(--sans)">frozen · gives KL penalty</text><rect x="500" y="134" width="170" height="46" rx="8" style="fill:var(--surface);stroke:#33409E;stroke-width:1.6"/><text x="585" y="155" text-anchor="middle" style="fill:#33409E;font:700 13px var(--sans)">critic</text><text x="585" y="171" text-anchor="middle" style="fill:var(--muted);font:400 11px var(--sans)">trained · gives V(s_t)</text><line x1="440" y1="67" x2="495" y2="33" style="stroke:var(--muted);stroke-width:1.4"/><path d="M499,31 L494.6,37.6 L491.0,31.6 Z" style="fill:var(--muted)"/><line x1="440" y1="67" x2="495" y2="93" style="stroke:var(--muted);stroke-width:1.4"/><path d="M499,95 L491.0,95.1 L494.0,88.7 Z" style="fill:var(--muted)"/><line x1="440" y1="67" x2="495" y2="155" style="stroke:var(--muted);stroke-width:1.4"/><path d="M497,159 L490.3,154.6 L496.2,150.9 Z" style="fill:var(--muted)"/><rect x="420" y="236" width="250" height="60" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.2"/><text x="545" y="261" text-anchor="middle" style="fill:var(--ink);font:700 13px var(--sans)">advantage per token</text><text x="545" y="280" text-anchor="middle" style="fill:var(--muted);font:400 11px var(--sans)">(reward − KL penalty) vs critic's prediction</text><line x1="585" y1="180" x2="585" y2="231" style="stroke:var(--muted);stroke-width:1.4"/><path d="M585,235 L581.5,227.8 L588.5,227.8 Z" style="fill:var(--muted)"/><rect x="130" y="236" width="220" height="60" rx="8" style="fill:var(--surface);stroke:#33409E;stroke-width:1.6"/><text x="240" y="261" text-anchor="middle" style="fill:#33409E;font:700 13px var(--sans)">PPO update</text><text x="240" y="280" text-anchor="middle" style="fill:var(--muted);font:400 11px var(--sans)">policy (clipped) + critic (MSE)</text><line x1="420" y1="266" x2="355" y2="266" style="stroke:var(--muted);stroke-width:1.4"/><path d="M351,266 L358.2,262.5 L358.2,269.5 Z" style="fill:var(--muted)"/><line x1="225" y1="236" x2="225" y2="99" style="stroke:#33409E;stroke-width:1.6;stroke-dasharray:5 4"/><path d="M225,95 L228.5,102.2 L221.5,102.2 Z" style="fill:#33409E"/><text x="232" y="170" style="fill:#33409E;font:400 12px var(--sans)">new weights,</text><text x="232" y="186" style="fill:#33409E;font:400 12px var(--sans)">next batch</text></svg><figcaption>One round of PPO-based RLHF. Only the policy and the critic are trained; the reward and reference models stay frozen.</figcaption></figure>
+<figure><svg viewBox="0 0 680 330" width="680" height="330" role="img" aria-label="One PPO round: prompts go to the policy, which generates a response. The reward model, reference model and critic all look at the response. Reward minus KL penalty and the critic's values give advantages, which update the policy and critic." style="display:block;max-width:680px;width:100%;height:auto;margin:0 auto"><rect x="10" y="40" width="110" height="54" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.2"/><text x="65" y="72" text-anchor="middle" style="fill:var(--ink);font:600 13px var(--sans)">prompts</text><rect x="160" y="40" width="130" height="54" rx="8" style="fill:var(--surface);stroke:#33409E;stroke-width:1.6"/><text x="225" y="64" text-anchor="middle" style="fill:#33409E;font:700 14px var(--sans)">policy</text><text x="225" y="81" text-anchor="middle" style="fill:var(--muted);font:400 11px var(--sans)">trained</text><rect x="330" y="40" width="110" height="54" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.2"/><text x="385" y="72" text-anchor="middle" style="fill:var(--ink);font:600 13px var(--sans)">response</text><line x1="120" y1="67" x2="155" y2="67" style="stroke:var(--muted);stroke-width:1.4"/><path d="M159,67 L151.8,70.5 L151.8,63.5 Z" style="fill:var(--muted)"/><line x1="290" y1="67" x2="325" y2="67" style="stroke:var(--muted);stroke-width:1.4"/><path d="M329,67 L321.8,70.5 L321.8,63.5 Z" style="fill:var(--muted)"/><rect x="500" y="10" width="170" height="46" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.2"/><text x="585" y="31" text-anchor="middle" style="fill:var(--ink);font:700 13px var(--sans)">reward model</text><text x="585" y="47" text-anchor="middle" style="fill:var(--muted);font:400 11px var(--sans)">frozen · gives r</text><rect x="500" y="72" width="170" height="46" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.2"/><text x="585" y="93" text-anchor="middle" style="fill:var(--ink);font:700 13px var(--sans)">reference model</text><text x="585" y="109" text-anchor="middle" style="fill:var(--muted);font:400 11px var(--sans)">frozen · gives KL penalty</text><rect x="500" y="134" width="170" height="46" rx="8" style="fill:var(--surface);stroke:#33409E;stroke-width:1.6"/><text x="585" y="155" text-anchor="middle" style="fill:#33409E;font:700 13px var(--sans)">critic</text><text x="585" y="171" text-anchor="middle" style="fill:var(--muted);font:400 11px var(--sans)">trained · expected reward</text><line x1="440" y1="67" x2="495" y2="33" style="stroke:var(--muted);stroke-width:1.4"/><path d="M499,31 L494.6,37.6 L491.0,31.6 Z" style="fill:var(--muted)"/><line x1="440" y1="67" x2="495" y2="93" style="stroke:var(--muted);stroke-width:1.4"/><path d="M499,95 L491.0,95.1 L494.0,88.7 Z" style="fill:var(--muted)"/><line x1="440" y1="67" x2="495" y2="155" style="stroke:var(--muted);stroke-width:1.4"/><path d="M497,159 L490.3,154.6 L496.2,150.9 Z" style="fill:var(--muted)"/><rect x="420" y="236" width="250" height="60" rx="8" style="fill:var(--surface);stroke:var(--muted);stroke-width:1.2"/><text x="545" y="261" text-anchor="middle" style="fill:var(--ink);font:700 13px var(--sans)">advantage per token</text><text x="545" y="280" text-anchor="middle" style="fill:var(--muted);font:400 11px var(--sans)">(reward − KL penalty) vs critic's prediction</text><line x1="585" y1="180" x2="585" y2="231" style="stroke:var(--muted);stroke-width:1.4"/><path d="M585,235 L581.5,227.8 L588.5,227.8 Z" style="fill:var(--muted)"/><rect x="130" y="236" width="220" height="60" rx="8" style="fill:var(--surface);stroke:#33409E;stroke-width:1.6"/><text x="240" y="261" text-anchor="middle" style="fill:#33409E;font:700 13px var(--sans)">PPO update</text><text x="240" y="280" text-anchor="middle" style="fill:var(--muted);font:400 11px var(--sans)">update policy and critic</text><line x1="420" y1="266" x2="355" y2="266" style="stroke:var(--muted);stroke-width:1.4"/><path d="M351,266 L358.2,262.5 L358.2,269.5 Z" style="fill:var(--muted)"/><line x1="225" y1="236" x2="225" y2="99" style="stroke:#33409E;stroke-width:1.6;stroke-dasharray:5 4"/><path d="M225,95 L228.5,102.2 L221.5,102.2 Z" style="fill:#33409E"/><text x="232" y="170" style="fill:#33409E;font:400 12px var(--sans)">new weights,</text><text x="232" y="186" style="fill:#33409E;font:400 12px var(--sans)">next batch</text></svg><figcaption>One round of PPO-based RLHF. Only the policy and the critic are trained; the reward and reference models stay frozen.</figcaption></figure>
 
 We repeat this process over many batches of prompts.
 
 While our language model learns to generate responses that receive higher rewards, our critic at the same time learns to make better predictions about how much reward we should expect.
 
-For those interested in the mathematics, the clipped policy objective that PPO maximizes is:
-
-\[
-\boxed{L^{\text{CLIP}}(\theta) = \mathbb{E}_t\left[\min\left(r_t(\theta)\hat{A}_t,\ \operatorname{clip}\left(r_t(\theta), 1-\epsilon, 1+\epsilon\right)\hat{A}_t\right)\right]}
-\]
-
-where
-
-\[
-r_t(\theta) = \frac{\pi_\theta(a_t \mid s_t)}{\pi_{\theta_{\text{old}}}(a_t \mid s_t)}
-\]
-
-| Term | Meaning |
-|---|---|
-| \(\pi_\theta\) | Current policy |
-| \(\pi_{\theta_{\text{old}}}\) | Policy that generated the training responses |
-| \(r_t(\theta)\) | Ratio of the new and old probabilities of the sampled token |
-| \(\hat{A}_t\) | Estimated advantage of selecting that token |
-| \(\epsilon\) | Hyperparameter controlling the clipping (often 0.2) |
-
-The intuition behind this equation is fairly simple. We want to increase the probability of actions with positive advantages and decrease the probability of actions with negative advantages. However, we also want to avoid making very large changes to our policy in a single update. PPO's clipping limits the incentive for such changes: once the new probability has moved more than \(\epsilon\) away from the old one, there is no extra reward for pushing it further.
-
-I will leave the mathematical derivation of PPO and the details of advantage estimation for another blog.
+How exactly a reward turns into a weight update, why we can't just backpropagate it, and how PPO keeps each update small are the topics of the next two blogs: [Policy Gradients](post.html?p=policy-gradients) and [From REINFORCE to PPO](post.html?p=from-reinforce-to-ppo).
 
 ## Coming back to our original question
 
@@ -660,6 +632,8 @@ One thing I find particularly interesting about this whole process is that, even
 It predicts the next token, appends it to the existing sequence, and repeats the process.
 
 **What has changed is the probability distribution it has learned over which token should come next.**
+
+In the [next blog](post.html?p=policy-gradients), we will look at the math behind the reinforcement learning step: how a single reward can update the weights of our language model.
 
 ## References
 

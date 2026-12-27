@@ -112,7 +112,8 @@
           });
           body.querySelectorAll('a').forEach(function (a) {
             var h = a.getAttribute('href');
-            if (isRelative(h)) a.setAttribute('href', base + h);
+            // links to other site pages (e.g. post.html?p=slug) stay as they are
+            if (isRelative(h) && !/^(post|blog|index)\.html(\?|#|$)/.test(h)) a.setAttribute('href', base + h);
             if (/^https?:\/\//i.test(a.getAttribute('href') || '')) {
               a.setAttribute('target', '_blank');
               a.setAttribute('rel', 'noopener');

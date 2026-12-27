@@ -1,6 +1,22 @@
 [
   {
-    "slug": "from-next-token-predictor-to-rlhf",
+    "slug": "from-reinforce-to-ppo",
+    "title": "From REINFORCE to PPO",
+    "date": "2026-12-27",
+    "category": "Deep Learning",
+    "summary": "Starting from the REINFORCE gradient: baselines, the advantage, the critic, TD errors, GAE, reusing old samples with importance sampling, clipping, the KL penalty, and the final PPO objective with pseudocode.",
+    "math": true
+  },
+  {
+    "slug": "policy-gradients",
+    "title": "Policy Gradients",
+    "date": "2026-12-26",
+    "category": "Deep Learning",
+    "summary": "Why we can't just backpropagate a reward through sampled text, what expected reward means, Monte Carlo estimation, the log-derivative trick, and the REINFORCE algorithm in code.",
+    "math": true
+  },
+  {
+    "slug": "reinforcement-learning-in-language-models",
     "title": "Reinforcement Learning in Language Models",
     "date": "2026-12-25",
     "category": "Deep Learning",
