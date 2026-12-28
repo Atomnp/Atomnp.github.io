@@ -1,9 +1,17 @@
 [
   {
+    "slug": "direct-preference-optimization",
+    "title": "Direct Preference Optimization (DPO)",
+    "date": "2026-12-28",
+    "category": "Reinforcement Learning",
+    "summary": "Can we skip the reward model and RL and learn straight from preference pairs? Building the DPO loss step by step, what beta does, DPO in code, and why labs still use online RL alongside it.",
+    "math": true
+  },
+  {
     "slug": "from-reinforce-to-ppo",
     "title": "From REINFORCE to PPO",
     "date": "2026-12-27",
-    "category": "Deep Learning",
+    "category": "Reinforcement Learning",
     "summary": "Starting from the REINFORCE gradient: baselines, the advantage, the critic, TD errors, GAE, reusing old samples with importance sampling, clipping, the KL penalty, and the final PPO objective with pseudocode.",
     "math": true
   },
@@ -11,7 +19,7 @@
     "slug": "policy-gradients",
     "title": "Policy Gradients",
     "date": "2026-12-26",
-    "category": "Deep Learning",
+    "category": "Reinforcement Learning",
     "summary": "Why we can't just backpropagate a reward through sampled text, what expected reward means, Monte Carlo estimation, the log-derivative trick, and the REINFORCE algorithm in code.",
     "math": true
   },
@@ -19,7 +27,7 @@
     "slug": "reinforcement-learning-in-language-models",
     "title": "Reinforcement Learning in Language Models",
     "date": "2026-12-25",
-    "category": "Deep Learning",
+    "category": "Reinforcement Learning",
     "summary": "How a next-token predictor becomes a helpful assistant: pre-training, prompt tricks, supervised fine-tuning, a reward model trained from human preferences, and PPO with a critic and a reference model. Built up one small example at a time.",
     "math": true
   },

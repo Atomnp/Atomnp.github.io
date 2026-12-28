@@ -588,6 +588,8 @@ Each piece is there to fix one problem we ran into:
 
 And after all of this, our language model is still doing exactly what we discussed at the beginning of the first blog. It predicts the next token, appends it to the sequence, and repeats. **What has changed is the probability distribution it has learned over which token should come next.**
 
+PPO needs four models and an RL loop. In the [next blog](post.html?p=direct-preference-optimization), we will ask: can we skip the reward model and RL completely, and learn straight from human preferences?
+
 ## References
 
 - John Schulman, Philipp Moritz, Sergey Levine, Michael Jordan, Pieter Abbeel. [High-Dimensional Continuous Control Using Generalized Advantage Estimation](https://arxiv.org/abs/1506.02438), 2015.
