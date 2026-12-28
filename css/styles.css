@@ -14,7 +14,7 @@
 }
 
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);
   font-size:17px;line-height:1.62;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
   transition:background .35s ease,color .35s ease}
@@ -51,6 +51,7 @@ aside{align-self:start}
 .avatar{width:118px;height:118px;border-radius:16px;object-fit:cover;display:block;
   border:1px solid var(--hair);box-shadow:0 6px 24px -12px rgba(20,23,28,.4)}
 .who{font-family:var(--sans);font-weight:680;font-size:1.35rem;letter-spacing:-.02em;margin:18px 0 4px;line-height:1.15;color:var(--ink)}
+.who-ne{font-family:var(--sans);font-size:1rem;font-weight:500;color:var(--muted);margin:0 0 8px;line-height:1.3}
 .role{color:var(--ink-2);font-size:.95rem;line-height:1.45;margin-bottom:2px}
 .affil{color:var(--muted);font-size:.9rem}
 .avail{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-family:var(--mono);
@@ -119,6 +120,8 @@ h2.sec::before{content:"";width:6px;height:6px;border-radius:50%;background:var(
 .writing li:last-child{border-bottom:0}
 .writing a.wl{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
 .writing .wdate{font-family:var(--mono);font-size:.66rem;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;min-width:74px}
+.writing .wmain{flex:1;min-width:0}
+.writing .wmain .cat{display:inline-block;margin-left:6px;vertical-align:2px}
 .writing .wtitle{font-size:1.06rem;font-weight:640;letter-spacing:-.01em;color:var(--ink);line-height:1.35}
 .writing a.wl:hover .wtitle{color:var(--accent-ink)}
 .writing .cat{font-family:var(--sans);font-size:.7rem;font-weight:600;color:var(--accent-ink);

@@ -18,7 +18,7 @@
   fetch('posts/posts.json')
     .then(function (r) { return r.json(); })
     .then(function (posts) {
-      var LATEST = 3;
+      var LATEST = 5;
       var more = document.getElementById('writing-more');
       var expanded = false;
 
@@ -51,8 +51,8 @@
         return '<li>' +
           '<a class="wl" href="' + url + '">' +
             '<span class="wdate">' + fmt(p.date) + '</span>' +
-            '<span class="wtitle">' + esc(p.title) + '</span>' +
-            '<span class="cat">' + esc(p.category) + '</span>' +
+            '<span class="wmain"><span class="wtitle">' + esc(p.title) + '</span> ' +
+              '<span class="cat">' + esc(p.category) + '</span></span>' +
           '</a>' +
           '<p class="wsum">' + esc(p.summary) + '</p>' +
         '</li>';
