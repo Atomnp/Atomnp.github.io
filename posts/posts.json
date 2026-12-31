@@ -1,5 +1,13 @@
 [
   {
+    "slug": "scaling-laws",
+    "title": "Scaling Laws",
+    "date": "2026-12-30",
+    "category": "Deep Learning",
+    "summary": "My notes on scaling laws: with a fixed compute budget, how big should the model be and how many tokens should it see? C = 6ND, small experiments, fitting a power law, Kaplan vs. Chinchilla, and what has changed since.",
+    "math": true
+  },
+  {
     "slug": "direct-preference-optimization",
     "title": "Direct Preference Optimization (DPO)",
     "date": "2026-12-28",
