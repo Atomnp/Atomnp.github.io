@@ -23,6 +23,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Add link preview tags to each post
+        run: python3 tools/share.py html
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site

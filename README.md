@@ -20,6 +20,7 @@ posts/
   <slug>/index.md   One folder per post, images alongside
   <slug>/index.html Symlink to post.html, gives the post its URL
 assets/             Avatar, favicons
+tools/share.py      Link previews: draws the cards, adds per-post tags during deploy
 vendor/             Local copies of marked, highlight.js, KaTeX (no CDN dependency)
 ```
 
@@ -35,8 +36,12 @@ vendor/             Local copies of marked, highlight.js, KaTeX (no CDN dependen
    ```
 
    Set `"math": true` if the post uses `$…$` / `$$…$$` LaTeX.
+4. Draw the link preview image: `python3 tools/share.py cards` (needs Chrome). Without it
+   the post shares with the generic `assets/share/default.png`. After changing a title,
+   redraw with `python3 tools/share.py cards <slug>`.
 
-That's it — the homepage list, the blog index, and the post page all pick it up. No rebuild.
+That's it — the homepage list, the blog index, and the post page all pick it up. The deploy adds the title, summary and
+image tags that LinkedIn and others read for link previews.
 
 ## Run locally
 
