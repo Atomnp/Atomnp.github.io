@@ -9,7 +9,7 @@ tags: [llm, rlhf, dpo, preference-optimization]
 .post-body figcaption{text-align:center;color:var(--muted);font-size:.9rem;margin-top:8px}
 </style>
 
-In my blog about [RL in Language Models](post.html?p=reinforcement-learning-in-language-models), we talked about reward modeling: how OpenAI used RLHF to turn a preference dataset into a separate **reward model** using supervised training, and then used that reward model for RL fine-tuning with **PPO**.
+In my blog about [RL in Language Models](/posts/reinforcement-learning-in-language-models/), we talked about reward modeling: how OpenAI used RLHF to turn a preference dataset into a separate **reward model** using supervised training, and then used that reward model for RL fine-tuning with **PPO**.
 
 Now here is an interesting question.
 

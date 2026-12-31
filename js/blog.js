@@ -19,7 +19,7 @@
      "url" in posts.json and ship as its own page, for pieces that need custom
      layout or interactivity. Both kinds sit in the same list. */
   function postUrl(p) {
-    return p.url ? p.url : 'post.html?p=' + encodeURIComponent(p.slug);
+    return p.url ? p.url : 'posts/' + encodeURIComponent(p.slug) + '/';
   }
 
   function render(posts, cat) {

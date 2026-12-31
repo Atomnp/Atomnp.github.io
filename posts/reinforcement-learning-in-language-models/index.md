@@ -454,7 +454,7 @@ Suppose our language model generates the first response and receives a reward of
 - If the response contains 30 tokens, which of those tokens should receive credit or blame?
 - Can we simply define our loss as the negative of the reward and do backpropagation?
 
-This is where reinforcement learning comes in. In this blog, we will build the intuition for the first three questions. The last one, and the math behind how a reward actually updates the weights, is the topic of the [next blog](post.html?p=policy-gradients).
+This is where reinforcement learning comes in. In this blog, we will build the intuition for the first three questions. The last one, and the math behind how a reward actually updates the weights, is the topic of the [next blog](/posts/policy-gradients/).
 
 ## Is 3.2 a good reward or a bad reward?
 
@@ -610,7 +610,7 @@ We repeat this process over many batches of prompts.
 
 While our language model learns to generate responses that receive higher rewards, our critic at the same time learns to make better predictions about how much reward we should expect.
 
-How exactly a reward turns into a weight update, why we can't just backpropagate it, and how PPO keeps each update small are the topics of the next two blogs: [Policy Gradients](post.html?p=policy-gradients) and [From REINFORCE to PPO](post.html?p=from-reinforce-to-ppo).
+How exactly a reward turns into a weight update, why we can't just backpropagate it, and how PPO keeps each update small are the topics of the next two blogs: [Policy Gradients](/posts/policy-gradients/) and [From REINFORCE to PPO](/posts/from-reinforce-to-ppo/).
 
 ## Coming back to our original question
 
@@ -633,7 +633,7 @@ It predicts the next token, appends it to the existing sequence, and repeats the
 
 **What has changed is the probability distribution it has learned over which token should come next.**
 
-In the [next blog](post.html?p=policy-gradients), we will look at the math behind the reinforcement learning step: how a single reward can update the weights of our language model.
+In the [next blog](/posts/policy-gradients/), we will look at the math behind the reinforcement learning step: how a single reward can update the weights of our language model.
 
 ## References
 

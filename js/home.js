@@ -47,7 +47,7 @@
 
       function item(p) {
         /* a post with "url" ships as its own page instead of Markdown */
-        var url = p.url ? p.url : 'post.html?p=' + encodeURIComponent(p.slug);
+        var url = p.url ? p.url : 'posts/' + encodeURIComponent(p.slug) + '/';
         return '<li>' +
           '<a class="wl" href="' + url + '">' +
             '<span class="wdate">' + fmt(p.date) + '</span>' +

@@ -8,7 +8,7 @@ vanilla JS, no framework or build step). Deployed to GitHub Pages.
 ```
 index.html          Home (profile, about, news, publications, experience, projects, writing)
 blog.html           All posts, with category filters
-post.html           Renders a single post: post.html?p=<slug>
+post.html           Post template, served at /posts/<slug>/ (old post.html?p=<slug> links still work)
 css/styles.css      All styles (light theme, via CSS variables)
 js/
   site.js           Nav shadow, scroll reveals (shared)
@@ -18,6 +18,7 @@ js/
 posts/
   posts.json        Post manifest (title, date, category, summary, slug)
   <slug>/index.md   One folder per post, images alongside
+  <slug>/index.html Symlink to post.html, gives the post its URL
 assets/             Avatar, favicons
 vendor/             Local copies of marked, highlight.js, KaTeX (no CDN dependency)
 ```
@@ -25,7 +26,8 @@ vendor/             Local copies of marked, highlight.js, KaTeX (no CDN dependen
 ## Add a blog post
 
 1. Create `posts/<slug>/index.md` (Markdown; drop any images in the same folder).
-2. Add an entry to the top of `posts/posts.json`:
+2. Link the page template: `ln -s ../../post.html posts/<slug>/index.html`
+3. Add an entry to the top of `posts/posts.json`:
 
    ```json
    { "slug": "<slug>", "title": "…", "date": "YYYY-MM-DD",

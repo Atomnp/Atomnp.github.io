@@ -9,7 +9,7 @@ tags: [reinforcement-learning, policy-gradient, reinforce, llm]
 .post-body figcaption{text-align:center;color:var(--muted);font-size:.9rem;margin-top:8px}
 </style>
 
-In my [previous blog](post.html?p=reinforcement-learning-in-language-models), we discussed how we can train a language model to follow instructions. We also discussed how we can train another neural network, called a reward model, to mimic human preferences.
+In my [previous blog](/posts/reinforcement-learning-in-language-models/), we discussed how we can train a language model to follow instructions. We also discussed how we can train another neural network, called a reward model, to mimic human preferences.
 
 Let's assume we already have these two models.
 
@@ -24,7 +24,7 @@ Suppose we give our language model a question. It generates a response, and our 
 
 How do we use a single number, received at the end of generation, to update the billions of parameters in our language model?
 
-In this blog, we will try to answer this question both intuitively and mathematically. We will build up the basic idea behind policy gradients and derive the simplest policy gradient algorithm, **REINFORCE**. In the [next blog](post.html?p=from-reinforce-to-ppo), we will build on it to understand Proximal Policy Optimization (PPO).
+In this blog, we will try to answer this question both intuitively and mathematically. We will build up the basic idea behind policy gradients and derive the simplest policy gradient algorithm, **REINFORCE**. In the [next blog](/posts/from-reinforce-to-ppo/), we will build on it to understand Proximal Policy Optimization (PPO).
 
 ## Why not just backpropagate?
 
@@ -428,7 +428,7 @@ Compare this with our first attempt, `loss = -reward`. That loss had no path bac
 
 REINFORCE works, but it has a problem. Suppose our language model generates two responses, one getting a reward of 10 and the other a reward of 8. Since both rewards are positive, REINFORCE pushes both responses up, even though we prefer the first one. Depending on which responses we happen to sample, we get very different updates. This is what we mean by **high variance**, and it can make training unstable.
 
-In the [next blog](post.html?p=from-reinforce-to-ppo), we will fix this step by step with a baseline, a critic, and finally PPO.
+In the [next blog](/posts/from-reinforce-to-ppo/), we will fix this step by step with a baseline, a critic, and finally PPO.
 
 ## References
 

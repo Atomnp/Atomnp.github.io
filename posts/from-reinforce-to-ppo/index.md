@@ -13,7 +13,7 @@ In this blog, we will start from the REINFORCE gradient and build our way, one p
 
 ## What did REINFORCE give us?
 
-Here is the gradient of our objective that we derived for the REINFORCE algorithm (see the [Policy Gradients](post.html?p=policy-gradients) blog for the derivation):
+Here is the gradient of our objective that we derived for the REINFORCE algorithm (see the [Policy Gradients](/posts/policy-gradients/) blog for the derivation):
 
 \[
 \boxed{\nabla_\theta J(\theta) = \mathbb{E}_{y \sim \pi_\theta(\cdot \mid x)}\left[R(x, y)\, \nabla_\theta \log \pi_\theta(y \mid x)\right]}
@@ -571,7 +571,7 @@ def compute_gae(rewards, V_old, gamma=1.0, lam=0.95):
 
 ## How does everything fit together?
 
-In the [first blog](post.html?p=reinforcement-learning-in-language-models), we started with a next-token predictor. We taught it to follow instructions with supervised fine-tuning, and we trained a reward model to mimic human preferences. Then we got stuck at one question: our language model generates a response, our reward model gives it a single number, **what exactly do we do with that number?**
+In the [first blog](/posts/reinforcement-learning-in-language-models/), we started with a next-token predictor. We taught it to follow instructions with supervised fine-tuning, and we trained a reward model to mimic human preferences. Then we got stuck at one question: our language model generates a response, our reward model gives it a single number, **what exactly do we do with that number?**
 
 Over the last two blogs, we answered it piece by piece. Here is the whole post-training system in one picture.
 
@@ -580,7 +580,7 @@ Over the last two blogs, we answered it piece by piece. Here is the whole post-t
 Each piece is there to fix one problem we ran into:
 
 1. **We start from the SFT model.** It becomes our policy, the model we train. We also keep a frozen copy of it as the reference model.
-2. **The policy samples responses for a batch of prompts.** *Can't we just backpropagate the reward?* No, sampling is in the way. Instead, we push up or down the log probability of the tokens the model actually generated ([Policy Gradients](post.html?p=policy-gradients)).
+2. **The policy samples responses for a batch of prompts.** *Can't we just backpropagate the reward?* No, sampling is in the way. Instead, we push up or down the log probability of the tokens the model actually generated ([Policy Gradients](/posts/policy-gradients/)).
 3. **The reward model scores each full response.** *But is that score good or bad?* A reward on its own can't tell us.
 4. **The critic predicts the expected reward after every token.** Comparing what we got with what the critic expected gives us the advantage, and TD errors and GAE spread it over the tokens. *Which tokens deserve the credit or the blame?* The ones where the critic changed its mind.
 5. **The PPO update pushes each token up or down by its advantage.** The ratio \(r_t(\theta)\) lets us reuse the same batch a few times, clipping keeps each step small, and the KL penalty keeps the policy close to the reference model so it doesn't learn to trick the reward model.
@@ -588,7 +588,7 @@ Each piece is there to fix one problem we ran into:
 
 And after all of this, our language model is still doing exactly what we discussed at the beginning of the first blog. It predicts the next token, appends it to the sequence, and repeats. **What has changed is the probability distribution it has learned over which token should come next.**
 
-PPO needs four models and an RL loop. In the [next blog](post.html?p=direct-preference-optimization), we will ask: can we skip the reward model and RL completely, and learn straight from human preferences?
+PPO needs four models and an RL loop. In the [next blog](/posts/direct-preference-optimization/), we will ask: can we skip the reward model and RL completely, and learn straight from human preferences?
 
 ## References
 

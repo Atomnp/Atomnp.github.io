@@ -1,8 +1,11 @@
-/* Post page: load a Markdown post by ?p=slug and render it
-   with marked + highlight.js, plus KaTeX only when the post uses math. */
+/* Post page: load a Markdown post and render it with marked + highlight.js,
+   plus KaTeX only when the post uses math. Posts live at /posts/<slug>/, where
+   index.html is a symlink to post.html, so every site path here is absolute.
+   Old post.html?p=<slug> links still work: the address is swapped for the new one. */
 (function () {
   var params = new URLSearchParams(location.search);
-  var slug = params.get('p') || '';
+  var fromPath = location.pathname.match(/^\/posts\/([^\/]+)\//);
+  var slug = fromPath ? decodeURIComponent(fromPath[1]) : (params.get('p') || '');
   var body = document.getElementById('post-body');
   var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 
@@ -11,7 +14,7 @@
     return MONTHS[parseInt(p[1], 10) - 1] + ' ' + p[0];
   }
   function fail(msg) {
-    body.innerHTML = '<p style="color:var(--muted)">' + msg + ' <a href="blog.html">Back to all writing →</a></p>';
+    body.innerHTML = '<p style="color:var(--muted)">' + msg + ' <a href="/blog.html">Back to all writing →</a></p>';
   }
   function isRelative(u) {
     return u && !/^([a-z]+:)?\/\//i.test(u) && u[0] !== '/' && u.indexOf('data:') !== 0 && u[0] !== '#';
@@ -22,7 +25,7 @@
     var link = document.getElementById('hljs-theme');
     if (!link) return;
     var dark = (window.Site ? window.Site.currentTheme() : 'light') === 'dark';
-    link.href = 'vendor/highlight/' + (dark ? 'github-dark.min.css' : 'github.min.css');
+    link.href = '/vendor/highlight/' + (dark ? 'github-dark.min.css' : 'github.min.css');
   }
   window.addEventListener('themechange', syncHljsTheme);
 
@@ -35,10 +38,10 @@
   }
   function renderMath() {
     var css = document.createElement('link');
-    css.rel = 'stylesheet'; css.href = 'vendor/katex/katex.min.css';
+    css.rel = 'stylesheet'; css.href = '/vendor/katex/katex.min.css';
     document.head.appendChild(css);
-    return loadScript('vendor/katex/katex.min.js')
-      .then(function () { return loadScript('vendor/katex/auto-render.min.js'); })
+    return loadScript('/vendor/katex/katex.min.js')
+      .then(function () { return loadScript('/vendor/katex/auto-render.min.js'); })
       .then(function () {
         window.renderMathInElement(body, {
           delimiters: [
@@ -76,11 +79,18 @@
 
   if (!slug) { fail('No post specified.'); return; }
 
-  fetch('posts/posts.json')
+  fetch('/posts/posts.json')
     .then(function (r) { return r.json(); })
     .then(function (posts) {
       var meta = posts.find(function (p) { return p.slug === slug; });
       if (!meta) { fail('Post not found.'); throw 'stop'; }
+
+      // old post.html?p=slug link: show the new address, keep other params and #hash
+      if (!fromPath) {
+        params.delete('p');
+        var rest = params.toString();
+        history.replaceState(null, '', '/posts/' + encodeURIComponent(slug) + '/' + (rest ? '?' + rest : '') + location.hash);
+      }
 
       // fill header + document metadata
       document.title = meta.title + ' · Aayush Neupane';
@@ -88,13 +98,13 @@
       document.getElementById('post-cat').textContent = meta.category;
       document.getElementById('post-title').textContent = meta.title;
 
-      return fetch('posts/' + encodeURIComponent(slug) + '/index.md')
+      return fetch('/posts/' + encodeURIComponent(slug) + '/index.md')
         .then(function (r) {
           if (!r.ok) throw 'md';
           return r.text();
         })
         .then(function (md) {
-          var base = 'posts/' + slug + '/';
+          var base = '/posts/' + slug + '/';
 
           var stash = [];
           md = protectMath(stripHeader(md, meta.title), stash);
@@ -112,8 +122,8 @@
           });
           body.querySelectorAll('a').forEach(function (a) {
             var h = a.getAttribute('href');
-            // links to other site pages (e.g. post.html?p=slug) stay as they are
-            if (isRelative(h) && !/^(post|blog|index)\.html(\?|#|$)/.test(h)) a.setAttribute('href', base + h);
+            // links to top-level site pages (e.g. blog.html) resolve from the site root
+            if (isRelative(h)) a.setAttribute('href', (/^(post|blog|index)\.html(\?|#|$)/.test(h) ? '/' : base) + h);
             if (/^https?:\/\//i.test(a.getAttribute('href') || '')) {
               a.setAttribute('target', '_blank');
               a.setAttribute('rel', 'noopener');
